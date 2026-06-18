@@ -1,0 +1,66 @@
+team_name: "your-team-name-here"
+
+primary_contact:
+  name: "Full Name"
+  email: "primary@example.com"
+  phone: "+91-XXXXXXXXXX"
+
+team_members:
+  - name: "Member 1 Full Name"
+    email: "member1@example.com"
+    role: "ML Engineer"
+
+github_repo: "https://github.com/YOUR_USERNAME/redrob-ranker"
+
+sandbox_link: "https://huggingface.co/spaces/YOUR_USERNAME/redrob-ranker"
+
+reproduce_command: "python rank.py --candidates ./data/candidates.jsonl --jd ./data/job_description.docx --out ./submission.csv"
+
+compute:
+  platform: "MacBook Pro M2"
+  cpu_cores: 8
+  ram_gb: 16
+  python_version: "3.11+"
+  os: "macOS"
+  uses_gpu_for_inference: false
+  has_network_during_ranking: false
+  pre_computation_required: false
+  pre_computation_time_minutes: 0
+
+ai_tools_used:
+  - "Claude"
+
+ai_usage_summary: |
+  Used Claude (Anthropic API) for one-time JD parsing — extracting structured
+  fields from the job_description.docx. Result is cached to jd_parsed.json
+  so the API is never called during ranking. No candidate data was fed to any LLM.
+  Ranking itself is pure Python — no AI calls during the scoring loop.
+
+methodology_summary: |
+  7-component weighted scoring system (weights sum to 1.0):
+  - skill_match (0.28): Semantic skill matching via a 200+ term synonym map.
+    Anti-stuffing guard: expert claims with zero endorsements/duration/assessment
+    get a 0.5× penalty multiplier. Handles FAISS ↔ "vector databases" synonymy.
+  - title_career_fit (0.22): Title similarity map + decaying career history weights
+    (0.8^n decay per step back). Trajectory bonus for upward movement.
+  - experience_fit (0.12): Piecewise continuous formula penalizing underqualification
+    (<75% of min: 0.2) and slight overqualification. Consulting firm experience
+    discounted per JD's explicit guidance.
+  - education_fit (0.08): Degree rank + field relevance + institution tier scoring.
+  - behavioral_signals (0.18): 5-sub-component Redrob platform intelligence
+    (openness/responsiveness/reliability/verification/GitHub activity).
+  - availability_fit (0.07): Notice period, work mode match, relocation, salary.
+  - recency_activity (0.05): Days since last platform activity.
+
+  Honeypot detection: ghost profiles (high completeness + old activity) get 0.85×
+  multiplier; confirmed honeypots (perfect completeness + near-zero engagement) get
+  0.80×. Consulting-only backgrounds get 0.88×.
+
+  Runtime: ~45 seconds for 100K candidates on CPU, streaming with min-heap (O(n log 100)).
+
+declarations:
+  read_submission_spec: true
+  code_is_original_work: true
+  no_collusion: true
+  honeypot_check_done: true
+  reproduction_tested: true
